@@ -2,6 +2,8 @@
 
 **[Try the live demo](https://saahilkapoorr.github.io/demos/deal-desk/)** (no login, made-up data, saved only in your browser)
 
+The live demo is a separate browser version of the idea: set it up for your company, add prospects, and get battle cards, call prompts and summaries from templates and keyword rules. No model is called. The app in this repo is described below.
+
 A web app that helps B2B reps before, during and after a call: coaching cards, AI-generated battle cards and post-call summaries, powered by Claude.
 
 ## Features
