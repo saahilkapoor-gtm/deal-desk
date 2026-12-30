@@ -1,5 +1,7 @@
 # Deal Desk: AI sales call coach
 
+**[Try the live demo](https://saahilkapoorr.github.io/demos/deal-desk/)** (no login, made-up data, saved only in your browser)
+
 A web app that helps B2B reps before, during and after a call: coaching cards, AI-generated battle cards and post-call summaries, powered by Claude.
 
 ## Features
