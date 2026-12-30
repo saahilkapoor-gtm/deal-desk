@@ -1,0 +1,1091 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Deal Desk API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: prospects
+    description: Prospect management
+  - name: battleCards
+    description: Battle card operations
+  - name: productContexts
+    description: Product context management
+  - name: calls
+    description: Call session management
+  - name: postCallSummaries
+    description: Post-call summary operations
+  - name: dashboard
+    description: Dashboard aggregations
+  - name: ai
+    description: AI generation endpoints
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # ── Prospects ──────────────────────────────────────────────────────────────
+  /prospects:
+    get:
+      operationId: listProspects
+      tags: [prospects]
+      summary: List prospects
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of prospects
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  prospects:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Prospect"
+                  total:
+                    type: integer
+                required: [prospects, total]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createProspect
+      tags: [prospects]
+      summary: Create a prospect
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProspectBody"
+      responses:
+        "201":
+          description: Created prospect
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prospect"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /prospects/{id}:
+    get:
+      operationId: getProspect
+      tags: [prospects]
+      summary: Get a prospect
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Prospect
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProspectDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      operationId: updateProspect
+      tags: [prospects]
+      summary: Update a prospect
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProspectBody"
+      responses:
+        "200":
+          description: Updated prospect
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prospect"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteProspect
+      tags: [prospects]
+      summary: Delete a prospect
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  # ── Battle Cards ────────────────────────────────────────────────────────────
+  /battle-cards:
+    get:
+      operationId: listBattleCards
+      tags: [battleCards]
+      summary: List battle cards
+      parameters:
+        - name: prospectId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of battle cards
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  battleCards:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/BattleCard"
+                required: [battleCards]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createBattleCard
+      tags: [battleCards]
+      summary: Create a battle card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBattleCardBody"
+      responses:
+        "201":
+          description: Created battle card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BattleCard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /battle-cards/{id}:
+    get:
+      operationId: getBattleCard
+      tags: [battleCards]
+      summary: Get a battle card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Battle card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BattleCard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      operationId: updateBattleCard
+      tags: [battleCards]
+      summary: Update a battle card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBattleCardBody"
+      responses:
+        "200":
+          description: Updated battle card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BattleCard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteBattleCard
+      tags: [battleCards]
+      summary: Delete a battle card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /battle-cards/{id}/generate:
+    post:
+      operationId: generateBattleCard
+      tags: [battleCards, ai]
+      summary: Generate battle card content with Claude
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Generated battle card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BattleCard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  # ── Product Contexts ────────────────────────────────────────────────────────
+  /product-contexts:
+    get:
+      operationId: listProductContexts
+      tags: [productContexts]
+      summary: List product contexts
+      responses:
+        "200":
+          description: List of product contexts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  productContexts:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ProductContext"
+                required: [productContexts]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createProductContext
+      tags: [productContexts]
+      summary: Create a product context
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductContextBody"
+      responses:
+        "201":
+          description: Created product context
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductContext"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /product-contexts/{id}:
+    get:
+      operationId: getProductContext
+      tags: [productContexts]
+      summary: Get a product context
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product context
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductContext"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      operationId: updateProductContext
+      tags: [productContexts]
+      summary: Update a product context
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProductContextBody"
+      responses:
+        "200":
+          description: Updated product context
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductContext"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      operationId: deleteProductContext
+      tags: [productContexts]
+      summary: Delete a product context
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  # ── Calls ──────────────────────────────────────────────────────────────────
+  /calls:
+    get:
+      operationId: listCalls
+      tags: [calls]
+      summary: List calls
+      parameters:
+        - name: prospectId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of calls
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  calls:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Call"
+                  total:
+                    type: integer
+                required: [calls, total]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createCall
+      tags: [calls]
+      summary: Create a call session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCallBody"
+      responses:
+        "201":
+          description: Created call
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Call"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /calls/{id}:
+    get:
+      operationId: getCall
+      tags: [calls]
+      summary: Get a call with full details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Call detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CallDetail"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      operationId: updateCall
+      tags: [calls]
+      summary: Update call (end it, save transcript, etc.)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCallBody"
+      responses:
+        "200":
+          description: Updated call
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Call"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /calls/{id}/summarize:
+    post:
+      operationId: summarizeCall
+      tags: [calls, ai]
+      summary: Generate post-call summary with Claude
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Post-call summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostCallSummary"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  # ── Post-Call Summaries ─────────────────────────────────────────────────────
+  /post-call-summaries/{callId}:
+    get:
+      operationId: getPostCallSummary
+      tags: [postCallSummaries]
+      summary: Get post-call summary for a call
+      parameters:
+        - name: callId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Post-call summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostCallSummary"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  # ── Dashboard ──────────────────────────────────────────────────────────────
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /dashboard/recent-calls:
+    get:
+      operationId: getDashboardRecentCalls
+      tags: [dashboard]
+      summary: Get recent calls for dashboard
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 5
+      responses:
+        "200":
+          description: Recent calls
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  calls:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CallWithProspect"
+                required: [calls]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /dashboard/upcoming-calls:
+    get:
+      operationId: getDashboardUpcomingCalls
+      tags: [dashboard]
+      summary: Get upcoming/scheduled calls
+      responses:
+        "200":
+          description: Upcoming calls
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  calls:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/UpcomingCall"
+                required: [calls]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+components:
+  responses:
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    # ── Prospect ──────────────────────────────────────────────────────────────
+    Prospect:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        fullName:
+          type: string
+        title:
+          type: string
+          nullable: true
+        company:
+          type: string
+          nullable: true
+        companyDomain:
+          type: string
+          nullable: true
+        linkedInUrl:
+          type: string
+          nullable: true
+        photoUrl:
+          type: string
+          nullable: true
+        customerProfileText:
+          type: string
+          nullable: true
+        enrichedData:
+          nullable: true
+        totalCalls:
+          type: integer
+        lastContactedAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, userId, fullName, totalCalls, createdAt, updatedAt]
+
+    ProspectDetail:
+      allOf:
+        - $ref: "#/components/schemas/Prospect"
+        - type: object
+          properties:
+            battleCards:
+              type: array
+              items:
+                $ref: "#/components/schemas/BattleCard"
+            calls:
+              type: array
+              items:
+                $ref: "#/components/schemas/Call"
+          required: [battleCards, calls]
+
+    CreateProspectBody:
+      type: object
+      properties:
+        fullName:
+          type: string
+        title:
+          type: string
+        company:
+          type: string
+        companyDomain:
+          type: string
+        linkedInUrl:
+          type: string
+        photoUrl:
+          type: string
+        customerProfileText:
+          type: string
+      required: [fullName]
+
+    UpdateProspectBody:
+      type: object
+      properties:
+        fullName:
+          type: string
+        title:
+          type: string
+        company:
+          type: string
+        companyDomain:
+          type: string
+        linkedInUrl:
+          type: string
+        photoUrl:
+          type: string
+        customerProfileText:
+          type: string
+
+    # ── Battle Card ───────────────────────────────────────────────────────────
+    BattleCard:
+      type: object
+      properties:
+        id:
+          type: integer
+        prospectId:
+          type: integer
+        productContextId:
+          type: integer
+          nullable: true
+        callType:
+          type: string
+          enum: [discovery, demo, negotiation, close, renewal]
+        goals:
+          type: array
+          items:
+            type: string
+          nullable: true
+        expectedObjections:
+          nullable: true
+        talkingPoints:
+          type: array
+          items:
+            type: string
+          nullable: true
+        qualifyingQuestions:
+          type: array
+          items:
+            type: string
+          nullable: true
+        competitorPositioning:
+          nullable: true
+        customNotes:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        generatedAt:
+          type: string
+          nullable: true
+        lastUsedAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required: [id, prospectId, callType, isActive, createdAt]
+
+    CreateBattleCardBody:
+      type: object
+      properties:
+        prospectId:
+          type: integer
+        productContextId:
+          type: integer
+        callType:
+          type: string
+          enum: [discovery, demo, negotiation, close, renewal]
+        goals:
+          type: array
+          items:
+            type: string
+        customNotes:
+          type: string
+      required: [prospectId, callType]
+
+    UpdateBattleCardBody:
+      type: object
+      properties:
+        callType:
+          type: string
+          enum: [discovery, demo, negotiation, close, renewal]
+        goals:
+          type: array
+          items:
+            type: string
+        expectedObjections:
+          type: array
+          items:
+            type: object
+        talkingPoints:
+          type: array
+          items:
+            type: string
+        qualifyingQuestions:
+          type: array
+          items:
+            type: string
+        competitorPositioning:
+          type: object
+        customNotes:
+          type: string
+        isActive:
+          type: boolean
+        productContextId:
+          type: integer
+
+    # ── Product Context ───────────────────────────────────────────────────────
+    ProductContext:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        productName:
+          type: string
+        oneLiner:
+          type: string
+          nullable: true
+        features:
+          nullable: true
+        pricing:
+          nullable: true
+        faqDocs:
+          type: string
+          nullable: true
+        competitorMatrix:
+          nullable: true
+        caseStudies:
+          nullable: true
+        technicalDocs:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, userId, productName, createdAt, updatedAt]
+
+    CreateProductContextBody:
+      type: object
+      properties:
+        productName:
+          type: string
+        oneLiner:
+          type: string
+        features:
+          type: array
+          items:
+            type: object
+        pricing:
+          type: object
+        faqDocs:
+          type: string
+        competitorMatrix:
+          type: object
+        caseStudies:
+          type: array
+          items:
+            type: object
+        technicalDocs:
+          type: string
+      required: [productName]
+
+    UpdateProductContextBody:
+      type: object
+      properties:
+        productName:
+          type: string
+        oneLiner:
+          type: string
+        features:
+          type: array
+          items:
+            type: object
+        pricing:
+          type: object
+        faqDocs:
+          type: string
+        competitorMatrix:
+          type: object
+        caseStudies:
+          type: array
+          items:
+            type: object
+        technicalDocs:
+          type: string
+
+    # ── Call ─────────────────────────────────────────────────────────────────
+    Call:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        prospectId:
+          type: integer
+          nullable: true
+        battleCardId:
+          type: integer
+          nullable: true
+        startedAt:
+          type: string
+          nullable: true
+        endedAt:
+          type: string
+          nullable: true
+        durationSec:
+          type: integer
+          nullable: true
+        callType:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [recording, completed, failed, scheduled]
+        transcriptText:
+          type: string
+          nullable: true
+        scheduledAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required: [id, userId, status, createdAt]
+
+    CallDetail:
+      allOf:
+        - $ref: "#/components/schemas/Call"
+        - type: object
+          properties:
+            prospect:
+              $ref: "#/components/schemas/Prospect"
+              nullable: true
+            battleCard:
+              $ref: "#/components/schemas/BattleCard"
+              nullable: true
+            postCallSummary:
+              $ref: "#/components/schemas/PostCallSummary"
+              nullable: true
+
+    CallWithProspect:
+      allOf:
+        - $ref: "#/components/schemas/Call"
+        - type: object
+          properties:
+            prospect:
+              $ref: "#/components/schemas/Prospect"
+              nullable: true
+            postCallSummary:
+              $ref: "#/components/schemas/PostCallSummary"
+              nullable: true
+
+    CreateCallBody:
+      type: object
+      properties:
+        prospectId:
+          type: integer
+        battleCardId:
+          type: integer
+        callType:
+          type: string
+        scheduledAt:
+          type: string
+        status:
+          type: string
+          enum: [recording, completed, failed, scheduled]
+
+    UpdateCallBody:
+      type: object
+      properties:
+        endedAt:
+          type: string
+        durationSec:
+          type: integer
+        status:
+          type: string
+          enum: [recording, completed, failed, scheduled]
+        transcriptText:
+          type: string
+        transcriptDiarized:
+          type: object
+
+    UpcomingCall:
+      type: object
+      properties:
+        id:
+          type: integer
+        scheduledAt:
+          type: string
+        callType:
+          type: string
+          nullable: true
+        status:
+          type: string
+        prospect:
+          $ref: "#/components/schemas/Prospect"
+          nullable: true
+        battleCard:
+          $ref: "#/components/schemas/BattleCard"
+          nullable: true
+        battleCardStatus:
+          type: string
+          enum: [ready, needs_review, not_started]
+      required: [id, status, battleCardStatus]
+
+    # ── Post-Call Summary ─────────────────────────────────────────────────────
+    PostCallSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        callId:
+          type: integer
+        oneLineVerdict:
+          type: string
+          nullable: true
+        sentiment:
+          type: string
+          enum: [hot, warm, cool, cold]
+          nullable: true
+        meddicFill:
+          nullable: true
+        spinUsage:
+          nullable: true
+        actionItems:
+          nullable: true
+        nextSteps:
+          type: string
+          nullable: true
+        riskFactors:
+          nullable: true
+        generatedAt:
+          type: string
+      required: [id, callId, generatedAt]
+
+    # ── Dashboard ─────────────────────────────────────────────────────────────
+    DashboardStats:
+      type: object
+      properties:
+        totalProspects:
+          type: integer
+        totalCalls:
+          type: integer
+        callsThisWeek:
+          type: integer
+        battleCardsGenerated:
+          type: integer
+        hotDeals:
+          type: integer
+        warmDeals:
+          type: integer
+        coolDeals:
+          type: integer
+        coldDeals:
+          type: integer
+        avgCallDurationSec:
+          type: integer
+        isClientConnected:
+          type: boolean
+      required:
+        - totalProspects
+        - totalCalls
+        - callsThisWeek
+        - battleCardsGenerated
+        - hotDeals
+        - warmDeals
+        - coolDeals
+        - coldDeals
+        - avgCallDurationSec
+        - isClientConnected
