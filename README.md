@@ -2,7 +2,7 @@
 
 **[Try the live demo](https://saahilkapoor-gtm.github.io/demos/deal-desk/)** (no login, made-up data, saved only in your browser)
 
-The live demo is a separate browser version of the idea: set it up for your company, add prospects, and get battle cards, call prompts and summaries from templates and keyword rules. No model is called. The app in this repo is described below.
+The live demo is a separate browser version of the idea: set it up for your company, add prospects, and get battle cards, call prompts and summaries from templates and keyword rules. Where something is labelled AI (a suggestion for what to say during a call, and a second write-up and follow-up email after it), a small open model run on Cloudflare writes it, with the keyword rules as the fallback. The app in this repo is described below.
 
 ![Screenshot of the live demo](https://saahilkapoor-gtm.github.io/images/deal-desk.png)
 
